@@ -1,10 +1,10 @@
 const CACHE_NAME = 'brain-stretcher-v1';
 const urlsToCache = [
-  '/',
-  '/index.html',
-  '/css/main.css',
-  '/js/main.js',
-  '/manifest.json',
+  './',
+  './index.html',
+  './css/main.css',
+  './js/main.js',
+  './manifest.json',
   'https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&display=swap'
 ];
 
@@ -76,7 +76,7 @@ self.addEventListener('fetch', function(event) {
           .catch(function() {
             // If no internet and not in cache - return offline page
             if (event.request.destination === 'document') {
-              return caches.match('/index.html');
+              return caches.match('./index.html');
             }
           });
       })
