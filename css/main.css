@@ -115,14 +115,17 @@ section {
 
 /* Focus indicators for keyboard navigation only */
 .button:focus-visible {
-  outline: 2px solid #0066cc;
-  outline-offset: 2px;
-  transition: outline 0.15s ease;
+  outline: none; /* Remove outline */
+  box-shadow: 0 0 0 2px #0066cc; /* Use box-shadow instead */
+  position: relative; /* Ensure proper stacking */
+  z-index: 1; /* Bring above other buttons */
+  transition: box-shadow 0.15s ease;
 }
 
 /* Remove focus outline for mouse clicks */
 .button:focus:not(:focus-visible) {
   outline: none;
+  box-shadow: none;
 }
 
 /* High contrast mode support */
@@ -131,9 +134,11 @@ section {
     border: 2px solid #000000;
   }
   .button:focus-visible {
-    outline: 2px solid #ffffff;
+    outline: none; /* Remove outline */
+    box-shadow: 0 0 0 2px #ffffff; /* Use box-shadow instead */
     background-color: #000000;
     color: #ffffff;
+    z-index: 1;
   }
 }
 
