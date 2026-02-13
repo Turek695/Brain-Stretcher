@@ -4,6 +4,7 @@
   flex-shrink: 0;
   padding: 1em;
 }
+
 .button {
   font-family: inherit;
   font-size: larger;
@@ -14,7 +15,7 @@
   transition: all 0.15s ease;
 }
 
- .button:focus-visible {
+.button:focus-visible {
   outline: none;
   box-shadow: 0 0 0 2px #0066cc;
   position: relative;
@@ -31,13 +32,14 @@
   .button {
     border: 2px solid #000000;
   }
+
   .button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #ffffff;
-  background-color: #000000;
-  color: #ffffff;
-  z-index: 1;
-}
+    outline: none;
+    box-shadow: 0 0 0 2px #ffffff;
+    background-color: #000000;
+    color: #ffffff;
+    z-index: 1;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -50,6 +52,7 @@
   height: 3rem;
   width: 100%;
 }
+
 .buttons {
   display: grid;
   grid-template-columns: 25% 25% 25% 25%;
@@ -57,13 +60,16 @@
   width: 100%;
   padding-bottom: 200px;
 }
+
 .del-button {
   grid-area: 1/4/3/5;
 }
+
 .display__equation {
   font-size: 1.5em;
   font-weight: 700;
 }
+
 .display__input {
   border: 2px solid #cccccc;
   font-family: inherit;
@@ -95,11 +101,13 @@
   justify-content: center;
   align-items: center;
 }
+
 .display__equation {
   flex-shrink: 0;
   width: max-content;
   margin-right: 0.5em;
 }
+
 .display__message {
   display: block;
   font-weight: 700;
@@ -108,15 +116,19 @@
   height: 2em;
   text-align: center;
 }
+
 .display__message.correct {
   color: #006600;
 }
+
 .display__message.wrong {
   color: #cc0000;
 }
+
 .enter-button {
   grid-area: 3/4/5/5;
 }
+
 .footer {
   text-align: center;
   padding: 1em;
@@ -126,6 +138,7 @@
   background-color: #1a1a1a;
   color: #ffffff;
 }
+
 .footer a {
   color: #ffffff;
   text-decoration: underline;
@@ -147,6 +160,7 @@ html {
   height: max-content;
   width: 100vw;
 }
+
 .level-panel {
   align-items: center;
   align-content: stretch;
@@ -154,6 +168,7 @@ html {
   justify-content: space-around;
   width: 100%;
 }
+
 .page {
   align-items: center;
   background-color: #e0e0e0;
@@ -164,6 +179,7 @@ html {
   height: max-content;
   width: 100vw;
 }
+
 .page-content {
   box-sizing: border-box;
   width: 100%;
