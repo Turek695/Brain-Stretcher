@@ -1,3 +1,29 @@
+// PWA Service Worker Registration
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function() {
+        navigator.serviceWorker.register('/sw.js')
+            .then(function(registration) {
+                console.log('Service Worker registered successfully:', registration.scope);
+                
+                // Checking for updates
+                registration.addEventListener('updatefound', function() {
+                    const newWorker = registration.installing;
+                    console.log('New Service Worker available');
+                    
+                    newWorker.addEventListener('statechange', function() {
+                        if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                            console.log('New app version available - please refresh');
+                            // Can add user notification here
+                        }
+                    });
+                });
+            })
+            .catch(function(error) {
+                console.log('Service Worker registration failed:', error);
+            });
+    });
+}
+
 const equationDisplay = document.querySelector(".display__equation");
 const input = document.querySelector(".display__input");
 const numButtons = document.querySelectorAll(".num-button");
@@ -21,7 +47,7 @@ let equation = equationGen(equationLevel, equationType);
 equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
 message.textContent = "Hello!";
 
-// przyciski ekranu
+// screen buttons
 easyButton.addEventListener("click", () => {
     if (equationLevel !== 1) {
         lvChange(1);
@@ -68,7 +94,7 @@ signButton.addEventListener("click", () => (input.value *= -1));
 comaButton.addEventListener("click", () => (input.value += "."));
 enterButton.addEventListener("click", () => inputCheck(input.value, equation[3]));
 
-// przyciski klawiatury
+// keyboard buttons
 window.addEventListener("keydown", function (evt) {
     switch (evt.key) {
         case "1":
@@ -123,7 +149,7 @@ window.addEventListener("keydown", function (evt) {
     }
 });
 
-// funkcje
+// functions
 function inputCheck(value, result) {
     if (result == value) {
         message.textContent = "Dobrze!";

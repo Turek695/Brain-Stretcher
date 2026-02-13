@@ -1,0 +1,11 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background matching the app's light grey -->
+  <rect width="512" height="512" fill="#e0e0e0"/>
+  
+  <!-- White button-like square with rounded corners -->
+  <rect x="80" y="80" width="352" height="352" rx="40" fill="#ffffff" stroke="#cccccc" stroke-width="4"/>
+  
+  <!-- Black plus symbol -->
+  <rect x="220" y="150" width="72" height="212" rx="10" fill="#333333"/>
+  <rect x="150" y="220" width="212" height="72" rx="10" fill="#333333"/>
+</svg>
