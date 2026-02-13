@@ -2,7 +2,7 @@
   "name": "Brain Stretcher - Ćwiczenia Matematyczne",
   "short_name": "Brain Stretcher",
   "description": "Prosty generator zadań matematycznych do ćwiczenia umiejętności obliczeniowych",
-  "start_url": "./",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#2c3e50",
