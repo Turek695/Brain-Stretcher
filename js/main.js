@@ -99,33 +99,48 @@ divButton.addEventListener("click", () => {
 for (let button of numButtons) {
     button.addEventListener("click", () => {
         input.value += button.id;
-        input.focus(); // Keep focus on input for better accessibility
     });
 }
 
 delButton.addEventListener("click", () => {
     input.value = input.value.slice(0, -1);
-    input.focus();
 });
 signButton.addEventListener("click", () => {
     input.value *= -1;
-    input.focus();
 });
 comaButton.addEventListener("click", () => {
     if (!input.value.includes('.')) {
         input.value += ".";
     }
-    input.focus();
 });
 enterButton.addEventListener("click", () => {
     inputCheck(input.value, equation[3]);
-    input.focus();
+});
+
+// Add keyboard support for all buttons
+document.querySelectorAll('.button').forEach(button => {
+    button.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            button.click();
+        }
+    });
 });
 
 // keyboard buttons
 window.addEventListener("keydown", function (evt) {
-    // Prevent default behavior for calculator keys
-    if (['1','2','3','4','5','6','7','8','9','0','.',',','-','Backspace','Delete','Enter'].includes(evt.key)) {
+    // Only handle calculator keys when focus is on input or no specific element
+    const activeElement = document.activeElement;
+    const isOnInput = activeElement === input;
+    const isOnButton = activeElement.classList.contains('button');
+    
+    // Don't interfere with button keyboard navigation
+    if (isOnButton && (evt.key === 'Enter' || evt.key === ' ')) {
+        return; // Let button handler deal with it
+    }
+    
+    // Prevent default behavior for calculator keys when on input
+    if (isOnInput && ['1','2','3','4','5','6','7','8','9','0','.',',','-','Backspace','Delete'].includes(evt.key)) {
         evt.preventDefault();
     }
     
@@ -140,25 +155,27 @@ window.addEventListener("keydown", function (evt) {
         case "8":
         case "9":
         case "0":
-            input.value += evt.key;
+            if (isOnInput) input.value += evt.key;
             break;
         case ".":
         case ",":
-            if (!input.value.includes('.')) {
+            if (isOnInput && !input.value.includes('.')) {
                 input.value += ".";
             }
             break;
         case "-":
-            if (input.value) {
+            if (isOnInput && input.value) {
                 input.value *= -1;
             }
             break;
         case "Backspace":
         case "Delete":
-            input.value = input.value.slice(0, -1);
+            if (isOnInput) input.value = input.value.slice(0, -1);
             break;
         case "Enter":
-            inputCheck(input.value, equation[3]);
+            if (isOnInput) {
+                inputCheck(input.value, equation[3]);
+            }
             break;
         case "ArrowUp":
             // Navigate to level buttons

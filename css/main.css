@@ -110,15 +110,19 @@ section {
   margin: 1%;
   min-height: 3rem;
   border: 2px solid transparent;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
 }
 
-/* Focus indicators for accessibility */
-.button:focus,
-input:focus {
-  outline: 3px solid #0066cc;
+/* Focus indicators for keyboard navigation only */
+.button:focus-visible {
+  outline: 2px solid #0066cc;
   outline-offset: 2px;
-  border-color: #0066cc;
+  transition: outline 0.15s ease;
+}
+
+/* Remove focus outline for mouse clicks */
+.button:focus:not(:focus-visible) {
+  outline: none;
 }
 
 /* High contrast mode support */
@@ -126,8 +130,8 @@ input:focus {
   .button {
     border: 2px solid #000000;
   }
-  .button:focus {
-    outline: 3px solid #ffffff;
+  .button:focus-visible {
+    outline: 2px solid #ffffff;
     background-color: #000000;
     color: #ffffff;
   }
@@ -170,12 +174,19 @@ input:focus {
   border-radius: 4px;
   background-color: #ffffff;
   color: #333333;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 /* Improved contrast for input focus */
-.display__input:focus {
+.display__input:focus-visible {
   border-color: #0066cc;
-  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+  box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.3);
+}
+
+/* Remove input focus outline for mouse clicks */
+.display__input:focus:not(:focus-visible) {
+  border-color: #cccccc;
+  box-shadow: none;
 }
 
 .input-panel {
@@ -221,10 +232,16 @@ input:focus {
 }
 
 /* Focus indicators for footer links */
-.footer a:focus {
+.footer a:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
   background-color: #0066cc;
+}
+
+/* Remove footer link focus outline for mouse clicks */
+.footer a:focus:not(:focus-visible) {
+  outline: none;
+  background-color: transparent;
 }
 
 html {
