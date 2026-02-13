@@ -1,104 +1,5 @@
-html,
-body,
-div,
-span,
-applet,
-object,
-iframe,
-h1,
-h2,
-h3,
-h4,
-h5,
-h6,
-p,
-blockquote,
-pre,
-a,
-abbr,
-acronym,
-address,
-big,
-cite,
-code,
-del,
-dfn,
-em,
-img,
-ins,
-kbd,
-q,
-s,
-samp,
-small,
-strike,
-strong,
-sub,
-sup,
-tt,
-var,
-b,
-u,
-i,
-center,
-dl,
-dt,
-dd,
-ol,
-ul,
-li,
-fieldset,
-form,
-label,
-legend,
-table,
-caption,
-tbody,
-tfoot,
-thead,
-tr,
-th,
-td,
-article,
-aside,
-canvas,
-details,
-embed,
-figure,
-figcaption,
-footer,
-header,
-hgroup,
-menu,
-nav,
-output,
-ruby,
-section,
-summary,
-time,
-mark,
-audio,
-video {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  font-size: 100%;
-  font: inherit;
-  vertical-align: baseline;
-}
-article,
-aside,
-details,
-figcaption,
-figure,
-footer,
-header,
-hgroup,
-menu,
-nav,
-section {
-  display: block;
-}
+@import url("reset.css");
+
 .banner {
   flex-shrink: 0;
   padding: 1em;
@@ -113,36 +14,32 @@ section {
   transition: all 0.15s ease;
 }
 
-/* Focus indicators for keyboard navigation only */
-.button:focus-visible {
-  outline: none; /* Remove outline */
-  box-shadow: 0 0 0 2px #0066cc; /* Use box-shadow instead */
-  position: relative; /* Ensure proper stacking */
-  z-index: 1; /* Bring above other buttons */
+ .button:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px #0066cc;
+  position: relative;
+  z-index: 1;
   transition: box-shadow 0.15s ease;
 }
 
-/* Remove focus outline for mouse clicks */
 .button:focus:not(:focus-visible) {
   outline: none;
   box-shadow: none;
 }
 
-/* High contrast mode support */
-@media (prefers-contrast: high) {
+@media (prefers-contrast: more) {
   .button {
     border: 2px solid #000000;
   }
   .button:focus-visible {
-    outline: none; /* Remove outline */
-    box-shadow: 0 0 0 2px #ffffff; /* Use box-shadow instead */
-    background-color: #000000;
-    color: #ffffff;
-    z-index: 1;
-  }
+  outline: none;
+  box-shadow: 0 0 0 2px #ffffff;
+  background-color: #000000;
+  color: #ffffff;
+  z-index: 1;
+}
 }
 
-/* Reduced motion support */
 @media (prefers-reduced-motion: reduce) {
   .button {
     transition: none;
@@ -182,13 +79,11 @@ section {
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* Improved contrast for input focus */
 .display__input:focus-visible {
   border-color: #0066cc;
   box-shadow: 0 0 0 1px rgba(0, 102, 204, 0.3);
 }
 
-/* Remove input focus outline for mouse clicks */
 .display__input:focus:not(:focus-visible) {
   border-color: #cccccc;
   box-shadow: none;
@@ -214,10 +109,10 @@ section {
   text-align: center;
 }
 .display__message.correct {
-  color: #006600; /* Improved contrast */
+  color: #006600;
 }
 .display__message.wrong {
-  color: #cc0000; /* Improved contrast */
+  color: #cc0000;
 }
 .enter-button {
   grid-area: 3/4/5/5;
@@ -228,7 +123,7 @@ section {
   font-size: 0.8em;
   word-wrap: normal;
   margin-top: auto;
-  background-color: #1a1a1a; /* Darker for better contrast */
+  background-color: #1a1a1a;
   color: #ffffff;
 }
 .footer a {
@@ -236,14 +131,12 @@ section {
   text-decoration: underline;
 }
 
-/* Focus indicators for footer links */
 .footer a:focus-visible {
   outline: 2px solid #ffffff;
   outline-offset: 2px;
   background-color: #0066cc;
 }
 
-/* Remove footer link focus outline for mouse clicks */
 .footer a:focus:not(:focus-visible) {
   outline: none;
   background-color: transparent;
@@ -263,7 +156,7 @@ html {
 }
 .page {
   align-items: center;
-  background-color: #e0e0e0; /* Lighter gray for better contrast */
+  background-color: #e0e0e0;
   display: flex;
   flex-direction: column;
   font-family: 'Orbitron', sans-serif;
@@ -279,7 +172,6 @@ html {
   padding: 0 1em;
 }
 
-/* Screen reader only content */
 .sr-only {
   position: absolute;
   width: 1px;
