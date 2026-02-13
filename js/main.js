@@ -25,12 +25,12 @@ if ('serviceWorker' in navigator) {
 }
 
 const equationDisplay = document.querySelector(".display__equation");
-const input = document.querySelector(".display__input");
+const input = document.querySelector("#answer-input"); // Updated selector
 const numButtons = document.querySelectorAll(".num-button");
-const delButton = document.querySelector(".del-button");
-const signButton = document.querySelector(".sign-button");
-const comaButton = document.querySelector(".coma-button");
-const enterButton = document.querySelector(".enter-button");
+const delButton = document.querySelector("#del");
+const signButton = document.querySelector("#sign");
+const comaButton = document.querySelector("#decimal");
+const enterButton = document.querySelector("#enter");
 const easyButton = document.querySelector("#lv1");
 const mediumButton = document.querySelector("#lv2");
 const hardButton = document.querySelector("#lv3");
@@ -40,12 +40,23 @@ const multButton = document.querySelector("#mult");
 const subButton = document.querySelector("#sub");
 const divButton = document.querySelector("#div");
 
+// Accessibility: Announce messages to screen readers
+function announceMessage(text) {
+    message.textContent = text;
+    // Trigger screen reader announcement
+    message.setAttribute('aria-live', 'polite');
+    message.style.visibility = 'hidden';
+    setTimeout(() => {
+        message.style.visibility = 'visible';
+    }, 50);
+}
+
 // start
 let equationLevel = 1;
 let equationType = "sum";
 let equation = equationGen(equationLevel, equationType);
 equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
-message.textContent = "Hello!";
+announceMessage("Witaj! Wybierz poziom trudności i działanie.");
 
 // screen buttons
 easyButton.addEventListener("click", () => {
@@ -83,53 +94,59 @@ divButton.addEventListener("click", () => {
         typeChange("div");
     }
 });
+
+// Add keyboard support for number buttons
 for (let button of numButtons) {
     button.addEventListener("click", () => {
         input.value += button.id;
+        input.focus(); // Keep focus on input for better accessibility
     });
 }
 
-delButton.addEventListener("click", () => (input.value = input.value.slice(0, -1)));
-signButton.addEventListener("click", () => (input.value *= -1));
-comaButton.addEventListener("click", () => (input.value += "."));
-enterButton.addEventListener("click", () => inputCheck(input.value, equation[3]));
+delButton.addEventListener("click", () => {
+    input.value = input.value.slice(0, -1);
+    input.focus();
+});
+signButton.addEventListener("click", () => {
+    input.value *= -1;
+    input.focus();
+});
+comaButton.addEventListener("click", () => {
+    if (!input.value.includes('.')) {
+        input.value += ".";
+    }
+    input.focus();
+});
+enterButton.addEventListener("click", () => {
+    inputCheck(input.value, equation[3]);
+    input.focus();
+});
 
 // keyboard buttons
 window.addEventListener("keydown", function (evt) {
+    // Prevent default behavior for calculator keys
+    if (['1','2','3','4','5','6','7','8','9','0','.',',','-','Backspace','Delete','Enter'].includes(evt.key)) {
+        evt.preventDefault();
+    }
+    
     switch (evt.key) {
         case "1":
-            input.value += "1";
-            break;
         case "2":
-            input.value += "2";
-            break;
         case "3":
-            input.value += "3";
-            break;
         case "4":
-            input.value += "4";
-            break;
         case "5":
-            input.value += "5";
-            break;
         case "6":
-            input.value += "6";
-            break;
         case "7":
-            input.value += "7";
-            break;
         case "8":
-            input.value += "8";
-            break;
         case "9":
-            input.value += "9";
-            break;
         case "0":
-            input.value += "0";
+            input.value += evt.key;
             break;
         case ".":
         case ",":
-            input.value += "Separator";
+            if (!input.value.includes('.')) {
+                input.value += ".";
+            }
             break;
         case "-":
             if (input.value) {
@@ -137,14 +154,19 @@ window.addEventListener("keydown", function (evt) {
             }
             break;
         case "Backspace":
-            input.value = input.value.slice(0, -1);
-            break;
         case "Delete":
             input.value = input.value.slice(0, -1);
             break;
         case "Enter":
             inputCheck(input.value, equation[3]);
-            evt.preventDefault();
+            break;
+        case "ArrowUp":
+            // Navigate to level buttons
+            easyButton.focus();
+            break;
+        case "ArrowDown":
+            // Navigate to operator buttons
+            sumButton.focus();
             break;
     }
 });
@@ -152,17 +174,28 @@ window.addEventListener("keydown", function (evt) {
 // functions
 function inputCheck(value, result) {
     if (result == value) {
-        message.textContent = "Dobrze!";
+        announceMessage("Dobrze! Poprawna odpowiedź.");
         message.classList.add("correct");
         message.classList.remove("wrong");
         equation = equationGen(equationLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+        input.value = "";
+        
+        // Announce new equation for screen readers
+        setTimeout(() => {
+            equationDisplay.setAttribute('aria-label', `Nowe równanie: ${equation[0]} ${equation[1]} ${equation[2]} =`);
+        }, 100);
     } else {
-        message.textContent = "Trzeba poprawić";
+        announceMessage("Trzeba poprawić! Spróbuj ponownie.");
         message.classList.add("wrong");
         message.classList.remove("correct");
+        input.value = "";
+        
+        // Announce correct answer for better learning
+        setTimeout(() => {
+            announceMessage(`Poprawna odpowiedź to: ${result}`);
+        }, 2000);
     }
-    input.value = "";
 }
 
 function equationGen(eqLevel, equationType) {
@@ -242,16 +275,16 @@ function lvChange(lv) {
     
     switch (lv) {
         case 1:
-            message.textContent = "Zmieniono zakres do 30";
+            announceMessage("Zmieniono zakres do 30");
             break;
         case 2:
-            message.textContent = "Zmieniono zakres do 60";
+            announceMessage("Zmieniono zakres do 60");
             break;
         case 3:
-            message.textContent = "Zmieniono zakres do 100";
+            announceMessage("Zmieniono zakres do 100");
             break;
         default:
-            message.textContent = "Błąd zmiany zakresu";
+            announceMessage("Błąd zmiany zakresu");
             break;
     }
 }
@@ -262,19 +295,24 @@ function typeChange(eqType) {
     equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
     switch (eqType) {
         case "sum":
-            message.textContent = "Zmieniono na dodawanie";
+            announceMessage("Zmieniono na dodawanie");
             break;
         case "sub":
-            message.textContent = "Zmieniono na odejmowanie";
+            announceMessage("Zmieniono na odejmowanie");
             break;
         case "mult":
-            message.textContent = "Zmieniono na mnożenie";
+            announceMessage("Zmieniono na mnożenie");
             break;
         case "div":
-            message.textContent = "Zmieniono na dzielenie";
+            announceMessage("Zmieniono na dzielenie");
             break;
         default:
-            message.textContent = "Błąd zmiany działania";
+            announceMessage("Błąd zmiany działania");
             break;
     }
 }
+
+// Initialize focus on input for better keyboard accessibility
+window.addEventListener('load', () => {
+    input.focus();
+});

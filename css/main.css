@@ -109,7 +109,37 @@ section {
   font-weight: 700;
   margin: 1%;
   min-height: 3rem;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
 }
+
+/* Focus indicators for accessibility */
+.button:focus,
+input:focus {
+  outline: 3px solid #0066cc;
+  outline-offset: 2px;
+  border-color: #0066cc;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .button {
+    border: 2px solid #000000;
+  }
+  .button:focus {
+    outline: 3px solid #ffffff;
+    background-color: #000000;
+    color: #ffffff;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition: none;
+  }
+}
+
 .button-level {
   height: 3rem;
   width: 100%;
@@ -129,14 +159,25 @@ section {
   font-weight: 700;
 }
 .display__input {
-  border: none;
+  border: 2px solid #cccccc;
   font-family: inherit;
   font-size: 1.5em;
   font-weight: 700;
   text-align: end;
   width: 90%;
   margin: 0.5em 0;
+  padding: 0.25em;
+  border-radius: 4px;
+  background-color: #ffffff;
+  color: #333333;
 }
+
+/* Improved contrast for input focus */
+.display__input:focus {
+  border-color: #0066cc;
+  box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2);
+}
+
 .input-panel {
   width: 100%;
   display: flex;
@@ -157,10 +198,10 @@ section {
   text-align: center;
 }
 .display__message.correct {
-  color: green;
+  color: #006600; /* Improved contrast */
 }
 .display__message.wrong {
-  color: red;
+  color: #cc0000; /* Improved contrast */
 }
 .enter-button {
   grid-area: 3/4/5/5;
@@ -171,12 +212,21 @@ section {
   font-size: 0.8em;
   word-wrap: normal;
   margin-top: auto;
-  background-color: black;
-  color: white;
+  background-color: #1a1a1a; /* Darker for better contrast */
+  color: #ffffff;
 }
 .footer a {
-  color: white;
+  color: #ffffff;
+  text-decoration: underline;
 }
+
+/* Focus indicators for footer links */
+.footer a:focus {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+  background-color: #0066cc;
+}
+
 html {
   overflow-x: hidden;
   height: max-content;
@@ -191,7 +241,7 @@ html {
 }
 .page {
   align-items: center;
-  background-color: lightgray;
+  background-color: #e0e0e0; /* Lighter gray for better contrast */
   display: flex;
   flex-direction: column;
   font-family: 'Orbitron', sans-serif;
@@ -205,4 +255,17 @@ html {
   max-width: 330px;
   flex: 1 0 auto;
   padding: 0 1em;
+}
+
+/* Screen reader only content */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }

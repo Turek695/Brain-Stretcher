@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pl">
     <head>
         <meta charset="UTF-8" />
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Brain Stretcher</title>
+        <title>Brain Stretcher - Kalkulator matematyczny</title>
         <link rel="stylesheet" href="css/main.css" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -47,55 +47,63 @@
             <h1 class="h1">Brain Stretcher</h1>
         </header>
         <main class="page-content">
-            <div class="level-panel">
-                <button class="button button-level" id="lv1">do 30</button>
-                <button class="button button-level" id="lv2">do 60</button>
-                <button class="button button-level" id="lv3">do 100</button>
-            </div>
-            <div class="level-panel">
-                <button class="button button-level button-level__operator" id="sum">&plus;</button>
-                <button class="button button-level button-level__operator" id="mult">
-                    &times;
-                </button>
-                <button class="button button-level button-level__operator" id="sub">&minus;</button>
-                <button class="button button-level button-level__operator" id="div">
-                    &divide;
-                </button>
-            </div>
-            <div class="panel">
-                <span class="display__message">Hello!</span>
-                <div class="input-panel">
-                    <span class="display__equation"></span>
-                    <input
-                        class="display__input"
-                        type="number"
-                        step="0.001"
-                        name=""
-                        id=""
-                        placeholder="0"
-                    />
+            <section class="level-section" aria-label="Poziom trudności">
+                <div class="level-panel" role="group" aria-label="Wybierz poziom trudności">
+                    <button class="button button-level" id="lv1" aria-label="Poziom łatwy - liczby do 30" tabindex="0">do 30</button>
+                    <button class="button button-level" id="lv2" aria-label="Poziom średni - liczby do 60" tabindex="0">do 60</button>
+                    <button class="button button-level" id="lv3" aria-label="Poziom trudny - liczby do 100" tabindex="0">do 100</button>
                 </div>
-            </div>
-            <div class="buttons">
-                <button class="button num-button" id="7">7</button>
-                <button class="button num-button" id="8">8</button>
-                <button class="button num-button" id="9">9</button>
-                <button class="button num-button" id="4">4</button>
-                <button class="button num-button" id="5">5</button>
-                <button class="button num-button" id="6">6</button>
-                <button class="button num-button" id="1">1</button>
-                <button class="button num-button" id="2">2</button>
-                <button class="button num-button" id="3">3</button>
-                <button class="button sign-button" id="sign">&plusmn;</button>
-                <button class="button num-button" id="0">0</button>
-                <button class="button coma-button" id=".">.</button>
-                <button class="button enter-button" id="enter">&equals;</button>
-                <button class="button del-button" id="del">&leftarrow;</button>
-            </div>
+            </section>
+            
+            <section class="operator-section" aria-label="Rodzaj działania">
+                <div class="level-panel" role="group" aria-label="Wybierz działanie matematyczne">
+                    <button class="button button-level button-level__operator" id="sum" aria-label="Dodawanie" tabindex="0">&plus;</button>
+                    <button class="button button-level button-level__operator" id="mult" aria-label="Mnożenie" tabindex="0">&times;</button>
+                    <button class="button button-level button-level__operator" id="sub" aria-label="Odejmowanie" tabindex="0">&minus;</button>
+                    <button class="button button-level button-level__operator" id="div" aria-label="Dzielenie" tabindex="0">&divide;</button>
+                </div>
+            </section>
+            
+            <section class="calculator-section" aria-label="Kalkulator">
+                <div class="panel" role="region" aria-label="Wyświetlacz kalkulatora">
+                    <div class="display__message" role="status" aria-live="polite">Hello!</div>
+                    <div class="input-panel" role="group" aria-label="Wprowadź odpowiedź">
+                        <span class="display__equation" aria-label="Równanie do rozwiązania"></span>
+                        <input
+                            class="display__input"
+                            type="number"
+                            step="0.001"
+                            name="answer"
+                            id="answer-input"
+                            placeholder="0"
+                            aria-label="Wprowadź swoją odpowiedź"
+                            autocomplete="off"
+                            tabindex="0"
+                        />
+                    </div>
+                </div>
+                
+                <div class="buttons" role="group" aria-label="Klawiatura numeryczna">
+                    <button class="button num-button" id="7" aria-label="Cyfra 7" tabindex="0">7</button>
+                    <button class="button num-button" id="8" aria-label="Cyfra 8" tabindex="0">8</button>
+                    <button class="button num-button" id="9" aria-label="Cyfra 9" tabindex="0">9</button>
+                    <button class="button num-button" id="4" aria-label="Cyfra 4" tabindex="0">4</button>
+                    <button class="button num-button" id="5" aria-label="Cyfra 5" tabindex="0">5</button>
+                    <button class="button num-button" id="6" aria-label="Cyfra 6" tabindex="0">6</button>
+                    <button class="button num-button" id="1" aria-label="Cyfra 1" tabindex="0">1</button>
+                    <button class="button num-button" id="2" aria-label="Cyfra 2" tabindex="0">2</button>
+                    <button class="button num-button" id="3" aria-label="Cyfra 3" tabindex="0">3</button>
+                    <button class="button sign-button" id="sign" aria-label="Zmień znak liczby" tabindex="0">&plusmn;</button>
+                    <button class="button num-button" id="0" aria-label="Cyfra 0" tabindex="0">0</button>
+                    <button class="button coma-button" id="decimal" aria-label="Przecinek dziesiętny" tabindex="0">.</button>
+                    <button class="button enter-button" id="enter" aria-label="Sprawdź odpowiedź" tabindex="0">&equals;</button>
+                    <button class="button del-button" id="del" aria-label="Usuń ostatnią cyfrę" tabindex="0">&leftarrow;</button>
+                </div>
+            </section>
         </main>
         <footer class="footer">
             <p>
-                Copyright &copy; 2025 <a href="https://lukaszturowski.xyz">Łukasz Turowski</a>.
+                Copyright &copy; 2025 <a href="https://lukaszturowski.xyz" aria-label="Strona autora Łukasz Turowski">Łukasz Turowski</a>.
                 All&nbsp;Rights Reserved.
             </p>
         </footer>
