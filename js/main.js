@@ -1,11 +1,9 @@
-// PWA Service Worker Registration
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', function() {
         navigator.serviceWorker.register('./sw.js')
             .then(function(registration) {
                 console.log('Service Worker registered successfully:', registration.scope);
                 
-                // Checking for updates
                 registration.addEventListener('updatefound', function() {
                     const newWorker = registration.installing;
                     console.log('New Service Worker available');
@@ -39,8 +37,13 @@ const sumButton = document.querySelector("#sum");
 const multButton = document.querySelector("#mult");
 const subButton = document.querySelector("#sub");
 const divButton = document.querySelector("#div");
+const settingsButton = document.querySelector("#settings-btn");
+const settingsModal = document.querySelector("#settings-modal");
+const modalOverlay = document.querySelector("#modal-overlay");
+const modalOkBtn = document.querySelector("#modal-ok-btn");
+const maxRangeInput = document.querySelector("#max-range-input");
+const difficultyRadios = document.querySelectorAll('input[name="difficulty"]');
 
-// Accessibility: Announce messages to screen readers
 function announceMessage(text) {
     message.textContent = text;
     // Trigger screen reader announcement
@@ -52,27 +55,34 @@ function announceMessage(text) {
 }
 
 // start
-let equationLevel = 1;
+let maxRange = 20;
+let difficultyLevel = "easy";
 let equationType = "sum";
-let equation = equationGen(equationLevel, equationType);
+let equation = equationGen(maxRange, difficultyLevel, equationType);
 equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
 announceMessage("Witaj! Wybierz poziom trudności i działanie.");
 
 // screen buttons
 easyButton.addEventListener("click", () => {
-    if (equationLevel !== 1) {
-        lvChange(1);
-    }
+    maxRange = 20;
+    difficultyLevel = "easy";
+    maxRangeInput.value = 20;
+    document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    lvChange(20);
 });
 mediumButton.addEventListener("click", () => {
-    if (equationLevel !== 2) {
-        lvChange(2);
-    }
+    maxRange = 50;
+    difficultyLevel = "easy";
+    maxRangeInput.value = 50;
+    document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    lvChange(50);
 });
 hardButton.addEventListener("click", () => {
-    if (equationLevel !== 3) {
-        lvChange(3);
-    }
+    maxRange = 100;
+    difficultyLevel = "easy";
+    maxRangeInput.value = 100;
+    document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    lvChange(100);
 });
 sumButton.addEventListener("click", () => {
     if (equationType !== "sum") {
@@ -194,11 +204,10 @@ function inputCheck(value, result) {
         announceMessage("Dobrze! Poprawna odpowiedź.");
         message.classList.add("correct");
         message.classList.remove("wrong");
-        equation = equationGen(equationLevel, equationType);
+        equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
         input.value = "";
         
-        // Announce new equation for screen readers
         setTimeout(() => {
             equationDisplay.setAttribute('aria-label', `Nowe równanie: ${equation[0]} ${equation[1]} ${equation[2]} =`);
         }, 100);
@@ -208,107 +217,136 @@ function inputCheck(value, result) {
         message.classList.remove("correct");
         input.value = "";
         
-        // Announce correct answer for better learning
         setTimeout(() => {
             announceMessage(`Poprawna odpowiedź to: ${result}`);
         }, 2000);
     }
 }
 
-function equationGen(eqLevel, equationType) {
-    maxNumber = { 1: 30, 2: 60, 3: 100 }[eqLevel];
-    // Helper: returns a random integer between min and max (inclusive)
+function equationGen(maxNumber, difficulty, equationType) {
     if (maxNumber < 2) {
         throw new Error("maxNumber must be at least 2.");
     }
 
-    // Helper: returns a random integer between min and max (inclusive)
     function randomInt(min, max) {
         return Math.floor(Math.random() * (max - min + 1)) + min;
     }
 
+    function isValid(num1, num2, result) {
+        return num1 <= maxNumber && num2 <= maxNumber && result <= maxNumber;
+    }
+
+    let num1, num2, result;
+    let attempts = 0;
+    const maxAttempts = 1000;
+
     switch (equationType) {
         case "sum": {
-            // Choose a target sum uniformly in [2, maxNumber]
-            const result = randomInt(2, maxNumber);
-            // Pick num1 uniformly in [1, result-1] (num1 and num2 will be natural)
-            const num1 = randomInt(1, result - 1);
-            const num2 = result - num1;
-            return [num1, "+", num2, result];
+            while (attempts < maxAttempts) {
+                if (difficulty === "easy") {
+                    result = randomInt(2, Math.min(maxNumber, 20));
+                    num1 = randomInt(1, result - 1);
+                    num2 = result - num1;
+                } else if (difficulty === "advanced") {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(10, Math.min(99, maxNumber));
+                    result = num1 + num2;
+                } else {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(10, Math.min(999, maxNumber));
+                    result = num1 + num2;
+                }
+                
+                if (isValid(num1, num2, result)) {
+                    return [num1, "+", num2, result];
+                }
+                attempts++;
+            }
+            throw new Error("Could not generate valid sum equation");
         }
         case "sub": {
-            // Pick result uniformly in [1, maxNumber - 1]
-            const result = randomInt(1, maxNumber - 1);
-            // Pick num2 uniformly in [1, maxNumber - result] to ensure num1 = result + num2 ≤ maxNumber
-            const num2 = randomInt(1, maxNumber - result);
-            const num1 = result + num2;
-            return [num1, "-", num2, result];
+            while (attempts < maxAttempts) {
+                if (difficulty === "easy") {
+                    result = randomInt(1, Math.min(maxNumber - 1, 19));
+                    num2 = randomInt(1, Math.min(maxNumber - result, 20));
+                    num1 = result + num2;
+                } else if (difficulty === "advanced") {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(10, Math.min(99, Math.min(num1, maxNumber)));
+                    result = num1 - num2;
+                } else {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(10, Math.min(999, Math.min(num1, maxNumber)));
+                    result = num1 - num2;
+                }
+                
+                if (isValid(num1, num2, result) && result >= 0) {
+                    return [num1, "-", num2, result];
+                }
+                attempts++;
+            }
+            throw new Error("Could not generate valid subtraction equation");
         }
         case "mult": {
-            // For multiplication, num1 and num2 are natural numbers no greater than 10,
-            // and their product (result) is ≤ maxNumber.
-            const validPairs = [];
-            for (let a = 1; a <= 10; a++) {
-                for (let b = 1; b <= 10; b++) {
-                    if (a * b <= maxNumber) {
-                        validPairs.push([a, b]);
-                    }
+            while (attempts < maxAttempts) {
+                if (difficulty === "easy") {
+                    num1 = randomInt(1, 10);
+                    num2 = randomInt(1, 10);
+                    result = num1 * num2;
+                } else if (difficulty === "advanced") {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(2, Math.min(99, maxNumber));
+                    result = num1 * num2;
+                } else {
+                    num1 = randomInt(10, Math.min(999, maxNumber));
+                    num2 = randomInt(10, Math.min(999, maxNumber));
+                    result = num1 * num2;
                 }
+                
+                if (isValid(num1, num2, result)) {
+                    return [num1, "×", num2, result];
+                }
+                attempts++;
             }
-            if (validPairs.length === 0) {
-                throw new Error(`No valid multiplication equations with maxNumber ${maxNumber}`);
-            }
-            const [num1, num2] = validPairs[randomInt(0, validPairs.length - 1)];
-            const result = num1 * num2;
-            return [num1, "×", num2, result];
+            throw new Error("Could not generate valid multiplication equation");
         }
         case "div": {
-            // For division, result and num2 (divisor) are natural numbers no greater than 10,
-            // and num1 (dividend) = result * num2 is ≤ maxNumber.
-            const validPairs = [];
-            for (let res = 1; res <= 10; res++) {
-                for (let divisor = 1; divisor <= 10; divisor++) {
-                    const dividend = res * divisor;
-                    if (dividend <= maxNumber) {
-                        validPairs.push([dividend, divisor, res]);
-                    }
+            while (attempts < maxAttempts) {
+                if (difficulty === "easy") {
+                    result = randomInt(1, 10);
+                    num2 = randomInt(1, 10);
+                    num1 = result * num2;
+                } else if (difficulty === "advanced") {
+                    result = randomInt(2, Math.min(99, maxNumber));
+                    num2 = randomInt(2, Math.min(99, maxNumber));
+                    num1 = result * num2;
+                } else {
+                    result = randomInt(2, Math.min(999, maxNumber));
+                    num2 = randomInt(2, Math.min(99, maxNumber));
+                    num1 = result * num2;
                 }
+                
+                if (isValid(num1, num2, result) && num2 !== 0) {
+                    return [num1, "÷", num2, result];
+                }
+                attempts++;
             }
-            if (validPairs.length === 0) {
-                throw new Error(`No valid division equations with maxNumber ${maxNumber}`);
-            }
-            const [num1, num2, result] = validPairs[randomInt(0, validPairs.length - 1)];
-            return [num1, "÷", num2, result];
+            throw new Error("Could not generate valid division equation");
         }
         default:
             throw new Error("Invalid equation type");
     }
 }
 
-function lvChange(lv) {
-    equationLevel = lv;
-    equation = equationGen(equationLevel, equationType);
+function lvChange(range) {
+    equation = equationGen(maxRange, difficultyLevel, equationType);
     equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
-    
-    switch (lv) {
-        case 1:
-            announceMessage("Zmieniono zakres do 30");
-            break;
-        case 2:
-            announceMessage("Zmieniono zakres do 60");
-            break;
-        case 3:
-            announceMessage("Zmieniono zakres do 100");
-            break;
-        default:
-            announceMessage("Błąd zmiany zakresu");
-            break;
-    }
+    announceMessage(`Zmieniono zakres do ${range}`);
 }
 
 function typeChange(eqType) {
     equationType = eqType;
-    equation = equationGen(equationLevel, equationType);
+    equation = equationGen(maxRange, difficultyLevel, equationType);
     equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
     switch (eqType) {
         case "sum":
@@ -328,6 +366,96 @@ function typeChange(eqType) {
             break;
     }
 }
+
+// Modal handling
+function openSettingsModal() {
+    settingsModal.style.display = 'flex';
+    maxRangeInput.focus();
+}
+
+function closeSettingsModal() {
+    settingsModal.style.display = 'none';
+    input.focus();
+}
+
+function applySettings() {
+    const newMaxRange = parseInt(maxRangeInput.value);
+    const selectedDifficulty = document.querySelector('input[name="difficulty"]:checked').value;
+    
+    if (newMaxRange >= 10 && newMaxRange <= 9999) {
+        maxRange = newMaxRange;
+        difficultyLevel = selectedDifficulty;
+        
+        equation = equationGen(maxRange, difficultyLevel, equationType);
+        equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+        
+        const difficultyNames = {
+            'easy': 'Łatwy',
+            'advanced': 'Zaawansowany',
+            'master': 'Mistrz'
+        };
+        announceMessage(`Ustawienia zapisane: zakres ${maxRange}, poziom ${difficultyNames[difficultyLevel]}`);
+    }
+    
+    closeSettingsModal();
+}
+
+settingsButton.addEventListener('click', openSettingsModal);
+modalOkBtn.addEventListener('click', applySettings);
+modalOverlay.addEventListener('click', closeSettingsModal);
+
+difficultyRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+        difficultyLevel = radio.value;
+        equation = equationGen(maxRange, difficultyLevel, equationType);
+        equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+    });
+});
+
+maxRangeInput.addEventListener('change', () => {
+    const newValue = parseInt(maxRangeInput.value);
+    if (newValue >= 10 && newValue <= 9999) {
+        maxRange = newValue;
+        equation = equationGen(maxRange, difficultyLevel, equationType);
+        equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+    }
+});
+
+settingsModal.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        closeSettingsModal();
+    }
+});
+
+// Test function - call from console: generateTestExamples()
+window.generateTestExamples = function() {
+    const difficulties = ['easy', 'advanced', 'master'];
+    const operations = ['sum', 'sub', 'mult', 'div'];
+    const testRanges = { 'easy': 20, 'advanced': 100, 'master': 500 };
+    
+    console.log('=== BRAIN STRETCHER - PRZYKŁADOWE DZIAŁANIA ===\n');
+    
+    difficulties.forEach(diff => {
+        const range = testRanges[diff];
+        console.log(`\n--- POZIOM: ${diff.toUpperCase()} (zakres: ${range}) ---`);
+        
+        operations.forEach(op => {
+            const opNames = { 'sum': 'Dodawanie', 'sub': 'Odejmowanie', 'mult': 'Mnożenie', 'div': 'Dzielenie' };
+            console.log(`\n${opNames[op]}:`);
+            
+            for (let i = 0; i < 10; i++) {
+                try {
+                    const eq = equationGen(range, diff, op);
+                    console.log(`  ${i + 1}. ${eq[0]} ${eq[1]} ${eq[2]} = ${eq[3]}`);
+                } catch (error) {
+                    console.log(`  ${i + 1}. Błąd: ${error.message}`);
+                }
+            }
+        });
+    });
+    
+    console.log('\n=== KONIEC TESTÓW ===');
+};
 
 // Initialize focus on input for better keyboard accessibility
 window.addEventListener('load', () => {
