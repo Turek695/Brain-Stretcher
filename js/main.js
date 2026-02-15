@@ -39,10 +39,12 @@ const subButton = document.querySelector("#sub");
 const divButton = document.querySelector("#div");
 const settingsButton = document.querySelector("#settings-btn");
 const settingsModal = document.querySelector("#settings-modal");
-const modalOverlay = document.querySelector("#modal-overlay");
 const modalOkBtn = document.querySelector("#modal-ok-btn");
 const maxRangeInput = document.querySelector("#max-range-input");
 const difficultyRadios = document.querySelectorAll('input[name="difficulty"]');
+const hintContainer = document.querySelector("#hint-container");
+const hintText = document.querySelector("#hint-text");
+const hintToggle = document.querySelector("#hint-toggle");
 
 function announceMessage(text) {
     message.textContent = text;
@@ -59,8 +61,27 @@ let maxRange = 20;
 let difficultyLevel = "easy";
 let equationType = "sum";
 let equation = equationGen(maxRange, difficultyLevel, equationType);
+let wrongAttempts = 0;
 equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
 announceMessage("Witaj! Wybierz poziom trudności i działanie.");
+
+function updateActiveButtons() {
+    document.querySelectorAll('.button-level').forEach(btn => btn.classList.remove('active'));
+    
+    if (maxRange === 20 && difficultyLevel === 'easy') {
+        easyButton.classList.add('active');
+    } else if (maxRange === 50 && difficultyLevel === 'easy') {
+        mediumButton.classList.add('active');
+    } else if (maxRange === 100 && difficultyLevel === 'easy') {
+        hardButton.classList.add('active');
+    }
+    
+    document.querySelectorAll('.button-level__operator').forEach(btn => btn.classList.remove('active'));
+    const activeOp = { 'sum': sumButton, 'sub': subButton, 'mult': multButton, 'div': divButton }[equationType];
+    if (activeOp) activeOp.classList.add('active');
+}
+
+updateActiveButtons();
 
 // screen buttons
 easyButton.addEventListener("click", () => {
@@ -68,6 +89,7 @@ easyButton.addEventListener("click", () => {
     difficultyLevel = "easy";
     maxRangeInput.value = 20;
     document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    updateActiveButtons();
     lvChange(20);
 });
 mediumButton.addEventListener("click", () => {
@@ -75,6 +97,7 @@ mediumButton.addEventListener("click", () => {
     difficultyLevel = "easy";
     maxRangeInput.value = 50;
     document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    updateActiveButtons();
     lvChange(50);
 });
 hardButton.addEventListener("click", () => {
@@ -82,26 +105,31 @@ hardButton.addEventListener("click", () => {
     difficultyLevel = "easy";
     maxRangeInput.value = 100;
     document.querySelector('input[name="difficulty"][value="easy"]').checked = true;
+    updateActiveButtons();
     lvChange(100);
 });
 sumButton.addEventListener("click", () => {
     if (equationType !== "sum") {
         typeChange("sum");
+        updateActiveButtons();
     }
 });
 subButton.addEventListener("click", () => {
     if (equationType !== "sub") {
         typeChange("sub");
+        updateActiveButtons();
     }
 });
 multButton.addEventListener("click", () => {
     if (equationType !== "mult") {
         typeChange("mult");
+        updateActiveButtons();
     }
 });
 divButton.addEventListener("click", () => {
     if (equationType !== "div") {
         typeChange("div");
+        updateActiveButtons();
     }
 });
 
@@ -204,6 +232,8 @@ function inputCheck(value, result) {
         announceMessage("Dobrze! Poprawna odpowiedź.");
         message.classList.add("correct");
         message.classList.remove("wrong");
+        wrongAttempts = 0;
+        hintContainer.style.display = 'none';
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
         input.value = "";
@@ -212,14 +242,18 @@ function inputCheck(value, result) {
             equationDisplay.setAttribute('aria-label', `Nowe równanie: ${equation[0]} ${equation[1]} ${equation[2]} =`);
         }, 100);
     } else {
+        wrongAttempts++;
         announceMessage("Trzeba poprawić! Spróbuj ponownie.");
         message.classList.add("wrong");
         message.classList.remove("correct");
         input.value = "";
         
-        setTimeout(() => {
-            announceMessage(`Poprawna odpowiedź to: ${result}`);
-        }, 2000);
+        if (wrongAttempts >= 3) {
+            hintText.textContent = result;
+            hintText.classList.add('blurred');
+            hintToggle.classList.remove('revealed');
+            hintContainer.style.display = 'flex';
+        }
     }
 }
 
@@ -369,61 +403,61 @@ function typeChange(eqType) {
 
 // Modal handling
 function openSettingsModal() {
-    settingsModal.style.display = 'flex';
+    settingsModal.showModal();
     maxRangeInput.focus();
 }
 
 function closeSettingsModal() {
-    settingsModal.style.display = 'none';
+    settingsModal.close();
     input.focus();
 }
 
-function applySettings() {
-    const newMaxRange = parseInt(maxRangeInput.value);
-    const selectedDifficulty = document.querySelector('input[name="difficulty"]:checked').value;
-    
-    if (newMaxRange >= 10 && newMaxRange <= 9999) {
-        maxRange = newMaxRange;
-        difficultyLevel = selectedDifficulty;
-        
+settingsButton.addEventListener('click', openSettingsModal);
+modalOkBtn.addEventListener('click', closeSettingsModal);
+
+settingsModal.addEventListener('click', (e) => {
+    if (e.target === settingsModal) {
+        closeSettingsModal();
+    }
+});
+
+difficultyRadios.forEach(radio => {
+    radio.addEventListener('change', () => {
+        difficultyLevel = radio.value;
+        wrongAttempts = 0;
+        hintContainer.style.display = 'none';
+        updateActiveButtons();
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
-        
         const difficultyNames = {
             'easy': 'Łatwy',
             'advanced': 'Zaawansowany',
             'master': 'Mistrz'
         };
-        announceMessage(`Ustawienia zapisane: zakres ${maxRange}, poziom ${difficultyNames[difficultyLevel]}`);
-    }
-    
-    closeSettingsModal();
-}
-
-settingsButton.addEventListener('click', openSettingsModal);
-modalOkBtn.addEventListener('click', applySettings);
-modalOverlay.addEventListener('click', closeSettingsModal);
-
-difficultyRadios.forEach(radio => {
-    radio.addEventListener('change', () => {
-        difficultyLevel = radio.value;
-        equation = equationGen(maxRange, difficultyLevel, equationType);
-        equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+        announceMessage(`Poziom trudności: ${difficultyNames[difficultyLevel]}`);
     });
 });
 
-maxRangeInput.addEventListener('change', () => {
+maxRangeInput.addEventListener('input', () => {
     const newValue = parseInt(maxRangeInput.value);
     if (newValue >= 10 && newValue <= 9999) {
         maxRange = newValue;
+        wrongAttempts = 0;
+        hintContainer.style.display = 'none';
+        updateActiveButtons();
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
+        announceMessage(`Zakres zmieniony na ${maxRange}`);
     }
 });
 
-settingsModal.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-        closeSettingsModal();
+hintToggle.addEventListener('click', () => {
+    if (hintText.classList.contains('blurred')) {
+        hintText.classList.remove('blurred');
+        hintToggle.classList.add('revealed');
+    } else {
+        hintText.classList.add('blurred');
+        hintToggle.classList.remove('revealed');
     }
 });
 

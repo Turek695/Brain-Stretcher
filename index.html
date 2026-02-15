@@ -68,6 +68,10 @@
             <section class="calculator-section" aria-label="Kalkulator">
                 <div class="panel" role="region" aria-label="Wyświetlacz kalkulatora">
                     <div class="display__message" role="status" aria-live="polite">Hello!</div>
+                    <div class="hint-container" id="hint-container" style="display: none;">
+                        <span class="hint-text blurred" id="hint-text">?</span>
+                        <button class="hint-toggle" id="hint-toggle" aria-label="Pokaż podpowiedź">👁️</button>
+                    </div>
                     <div class="input-panel" role="group" aria-label="Wprowadź odpowiedź">
                         <span class="display__equation" aria-label="Równanie do rozwiązania"></span>
                         <input
@@ -103,8 +107,8 @@
             </section>
         </main>
 
-        <div id="settings-modal" class="modal" role="dialog" aria-labelledby="modal-title" aria-modal="true" style="display: none;">
-            <div class="modal-overlay" id="modal-overlay"></div>
+        <!-- Modal Ustawień -->
+        <dialog id="settings-modal" class="modal" aria-labelledby="modal-title">
             <div class="modal-content">
                 <h2 id="modal-title" class="modal-title">Ustawienia</h2>
                 
@@ -151,10 +155,10 @@
                 </div>
 
                 <div class="modal-buttons">
-                    <button class="button modal-button modal-button-ok" id="modal-ok-btn" aria-label="Zamknij ustawienia">OK</button>
+                    <button class="button modal-button modal-button-close" id="modal-ok-btn" aria-label="Zamknij ustawienia">OK</button>
                 </div>
             </div>
-        </div>
+        </dialog>
 
         <footer class="footer">
             <p>
