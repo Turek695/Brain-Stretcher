@@ -52,7 +52,7 @@
                     <button class="button button-level" id="lv1" aria-label="Poziom łatwy - liczby do 20" tabindex="0">do 20</button>
                     <button class="button button-level" id="lv2" aria-label="Poziom średni - liczby do 50" tabindex="0">do 50</button>
                     <button class="button button-level" id="lv3" aria-label="Poziom trudny - liczby do 100" tabindex="0">do 100</button>
-                    <button class="button button-level button-settings" id="settings-btn" aria-label="Więcej ustawień" tabindex="0">⚙️</button>
+                    <button class="button button-level button-settings" id="settings-btn" aria-label="Więcej ustawień" tabindex="0"><img src="icons/settings.svg" alt="Ustawienia" width="24" height="24"></button>
                 </div>
             </section>
             
@@ -68,9 +68,12 @@
             <section class="calculator-section" aria-label="Kalkulator">
                 <div class="panel" role="region" aria-label="Wyświetlacz kalkulatora">
                     <div class="display__message" role="status" aria-live="polite">Hello!</div>
-                    <div class="hint-container" id="hint-container" style="display: none;">
+                    <div class="hint-container hidden" id="hint-container">
                         <span class="hint-text blurred" id="hint-text">?</span>
-                        <button class="hint-toggle" id="hint-toggle" aria-label="Pokaż podpowiedź">👁️</button>
+                        <button class="hint-toggle" id="hint-toggle" aria-label="Pokaż podpowiedź">
+                            <img src="icons/visibility_on.svg" alt="Pokaż" class="visibility-icon visibility-on">
+                            <img src="icons/visibility_off.svg" alt="Ukryj" class="visibility-icon visibility-off">
+                        </button>
                     </div>
                     <div class="input-panel" role="group" aria-label="Wprowadź odpowiedź">
                         <span class="display__equation" aria-label="Równanie do rozwiązania"></span>

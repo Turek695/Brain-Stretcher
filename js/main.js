@@ -233,7 +233,8 @@ function inputCheck(value, result) {
         message.classList.add("correct");
         message.classList.remove("wrong");
         wrongAttempts = 0;
-        hintContainer.style.display = 'none';
+        hintContainer.classList.add('hidden');
+        hintContainer.classList.remove('visible');
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
         input.value = "";
@@ -252,7 +253,8 @@ function inputCheck(value, result) {
             hintText.textContent = result;
             hintText.classList.add('blurred');
             hintToggle.classList.remove('revealed');
-            hintContainer.style.display = 'flex';
+            hintContainer.classList.remove('hidden');
+            hintContainer.classList.add('visible');
         }
     }
 }
@@ -425,7 +427,8 @@ difficultyRadios.forEach(radio => {
     radio.addEventListener('change', () => {
         difficultyLevel = radio.value;
         wrongAttempts = 0;
-        hintContainer.style.display = 'none';
+        hintContainer.classList.add('hidden');
+        hintContainer.classList.remove('visible');
         updateActiveButtons();
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
@@ -443,7 +446,8 @@ maxRangeInput.addEventListener('input', () => {
     if (newValue >= 10 && newValue <= 9999) {
         maxRange = newValue;
         wrongAttempts = 0;
-        hintContainer.style.display = 'none';
+        hintContainer.classList.add('hidden');
+        hintContainer.classList.remove('visible');
         updateActiveButtons();
         equation = equationGen(maxRange, difficultyLevel, equationType);
         equationDisplay.textContent = `${equation[0]} ${equation[1]} ${equation[2]} =`;
@@ -452,12 +456,16 @@ maxRangeInput.addEventListener('input', () => {
 });
 
 hintToggle.addEventListener('click', () => {
-    if (hintText.classList.contains('blurred')) {
+    const isBlurred = hintText.classList.contains('blurred');
+    
+    if (isBlurred) {
         hintText.classList.remove('blurred');
         hintToggle.classList.add('revealed');
+        hintToggle.setAttribute('aria-label', 'Ukryj podpowiedź');
     } else {
         hintText.classList.add('blurred');
         hintToggle.classList.remove('revealed');
+        hintToggle.setAttribute('aria-label', 'Pokaż podpowiedź');
     }
 });
 
