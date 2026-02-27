@@ -324,23 +324,73 @@ function equationGen(maxNumber, difficulty, equationType) {
             throw new Error("Could not generate valid subtraction equation");
         }
         case "mult": {
+            // Generate multiplication from result (like division) to guarantee valid equations
+            function getFactorPairs(n, minFactor = 1) {
+                const pairs = [];
+                for (let i = minFactor; i <= Math.sqrt(n); i++) {
+                    if (n % i === 0) {
+                        pairs.push([i, n / i]);
+                        if (i !== n / i) {
+                            pairs.push([n / i, i]);
+                        }
+                    }
+                }
+                return pairs;
+            }
+
             while (attempts < maxAttempts) {
+                let pairs, validPairs;
+                
                 if (difficulty === "easy") {
-                    num1 = randomInt(1, 10);
-                    num2 = randomInt(1, 10);
-                    result = num1 * num2;
+                    result = randomInt(2, Math.min(100, maxNumber));
+                    pairs = getFactorPairs(result, 1);
+                    validPairs = pairs.filter(([a, b]) => a >= 1 && a <= 10 && b >= 1 && b <= 10);
                 } else if (difficulty === "advanced") {
-                    num1 = randomInt(10, Math.min(999, maxNumber));
-                    num2 = randomInt(2, Math.min(99, maxNumber));
-                    result = num1 * num2;
+                    const minResult = Math.max(20, Math.floor(maxNumber * 0.2));
+                    result = randomInt(minResult, maxNumber);
+                    pairs = getFactorPairs(result, 2);
+                    validPairs = pairs.filter(([a, b]) => 
+                        a <= maxNumber && b <= maxNumber && (a >= 10 || b >= 10)
+                    );
                 } else {
-                    num1 = randomInt(10, Math.min(999, maxNumber));
-                    num2 = randomInt(10, Math.min(999, maxNumber));
-                    result = num1 * num2;
+                    // Master requires result >= 100 with both factors >= 10
+                    // Fallback to advanced behavior if maxNumber is too small
+                    if (maxNumber < 100) {
+                        const minResult = Math.max(20, Math.floor(maxNumber * 0.2));
+                        result = randomInt(minResult, maxNumber);
+                        pairs = getFactorPairs(result, 2);
+                        validPairs = pairs.filter(([a, b]) => 
+                            a <= maxNumber && b <= maxNumber && (a >= 10 || b >= 10)
+                        );
+                        // Further fallback to easy if still no valid pairs
+                        if (validPairs.length === 0) {
+                            validPairs = pairs.filter(([a, b]) => 
+                                a <= maxNumber && b <= maxNumber && a >= 1 && b >= 1
+                            );
+                        }
+                    } else {
+                        const minResult = Math.max(100, Math.floor(maxNumber * 0.5));
+                        result = randomInt(minResult, maxNumber);
+                        pairs = getFactorPairs(result, 2);
+                        validPairs = pairs.filter(([a, b]) => 
+                            a <= maxNumber && b <= maxNumber && a >= 10 && b >= 10
+                        );
+                        // Fallback: if no pairs with both >= 10, allow one factor < 10
+                        if (validPairs.length === 0) {
+                            validPairs = pairs.filter(([a, b]) => 
+                                a <= maxNumber && b <= maxNumber && (a >= 10 || b >= 10)
+                            );
+                        }
+                    }
                 }
                 
-                if (isValid(num1, num2, result)) {
-                    return [num1, "×", num2, result];
+                if (validPairs.length > 0) {
+                    const [a, b] = validPairs[randomInt(0, validPairs.length - 1)];
+                    num1 = a;
+                    num2 = b;
+                    if (isValid(num1, num2, result)) {
+                        return [num1, "×", num2, result];
+                    }
                 }
                 attempts++;
             }
@@ -469,34 +519,86 @@ hintToggle.addEventListener('click', () => {
     }
 });
 
-// Test function - call from console: generateTestExamples()
-window.generateTestExamples = function() {
+// Stress test function - call from console: testEquationGen100()
+// Tests 100 generations for each combination and reports success rate
+window.testEquationGen100 = function() {
     const difficulties = ['easy', 'advanced', 'master'];
     const operations = ['sum', 'sub', 'mult', 'div'];
-    const testRanges = { 'easy': 20, 'advanced': 100, 'master': 500 };
+    const testRanges = [20, 50, 100, 500, 1000];
+    const iterations = 100;
     
-    console.log('=== BRAIN STRETCHER - PRZYKŁADOWE DZIAŁANIA ===\n');
+    console.log('=== BRAIN STRETCHER - TEST 100/100 ===\n');
+    console.log(`Testowanie ${iterations} prób dla każdej kombinacji...\n`);
     
-    difficulties.forEach(diff => {
-        const range = testRanges[diff];
-        console.log(`\n--- POZIOM: ${diff.toUpperCase()} (zakres: ${range}) ---`);
+    let totalTests = 0;
+    let totalPassed = 0;
+    let failures = [];
+    
+    testRanges.forEach(range => {
+        console.log(`\n=== ZAKRES: ${range} ===`);
         
-        operations.forEach(op => {
-            const opNames = { 'sum': 'Dodawanie', 'sub': 'Odejmowanie', 'mult': 'Mnożenie', 'div': 'Dzielenie' };
-            console.log(`\n${opNames[op]}:`);
-            
-            for (let i = 0; i < 10; i++) {
-                try {
-                    const eq = equationGen(range, diff, op);
-                    console.log(`  ${i + 1}. ${eq[0]} ${eq[1]} ${eq[2]} = ${eq[3]}`);
-                } catch (error) {
-                    console.log(`  ${i + 1}. Błąd: ${error.message}`);
+        difficulties.forEach(diff => {
+            operations.forEach(op => {
+                let passed = 0;
+                let errors = [];
+                
+                for (let i = 0; i < iterations; i++) {
+                    try {
+                        const eq = equationGen(range, diff, op);
+                        // Validate the equation
+                        const [num1, operator, num2, result] = eq;
+                        let isCorrect = false;
+                        
+                        switch (op) {
+                            case 'sum': isCorrect = (num1 + num2 === result); break;
+                            case 'sub': isCorrect = (num1 - num2 === result); break;
+                            case 'mult': isCorrect = (num1 * num2 === result); break;
+                            case 'div': isCorrect = (num1 / num2 === result); break;
+                        }
+                        
+                        const inRange = num1 <= range && num2 <= range && result <= range;
+                        
+                        if (isCorrect && inRange) {
+                            passed++;
+                        } else {
+                            errors.push(`Niepoprawne: ${num1} ${operator} ${num2} = ${result} (inRange: ${inRange}, isCorrect: ${isCorrect})`);
+                        }
+                    } catch (error) {
+                        errors.push(`Błąd: ${error.message}`);
+                    }
                 }
-            }
+                
+                totalTests += iterations;
+                totalPassed += passed;
+                
+                const status = passed === iterations ? '✓' : '✗';
+                const color = passed === iterations ? '' : ' <<<FAILED';
+                console.log(`  ${status} ${diff}/${op}: ${passed}/${iterations}${color}`);
+                
+                if (passed < iterations) {
+                    failures.push({
+                        range, diff, op, passed, iterations,
+                        sampleErrors: errors.slice(0, 3)
+                    });
+                }
+            });
         });
     });
     
-    console.log('\n=== KONIEC TESTÓW ===');
+    console.log('\n=== PODSUMOWANIE ===');
+    console.log(`Łącznie: ${totalPassed}/${totalTests} (${(totalPassed/totalTests*100).toFixed(2)}%)`);
+    
+    if (failures.length > 0) {
+        console.log('\n=== NIEPOWODZENIA ===');
+        failures.forEach(f => {
+            console.log(`\n${f.range}/${f.diff}/${f.op}: ${f.passed}/${f.iterations}`);
+            f.sampleErrors.forEach(e => console.log(`  - ${e}`));
+        });
+    } else {
+        console.log('\n✓ WSZYSTKIE TESTY PRZESZŁY POMYŚLNIE!');
+    }
+    
+    return { totalPassed, totalTests, failures };
 };
 
 // Initialize focus on input for better keyboard accessibility
