@@ -49,9 +49,10 @@
         <main class="page-content">
             <section class="level-section" aria-label="Poziom trudności">
                 <div class="level-panel" role="group" aria-label="Wybierz poziom trudności">
-                    <button class="button button-level" id="lv1" aria-label="Poziom łatwy - liczby do 30" tabindex="0">do 30</button>
-                    <button class="button button-level" id="lv2" aria-label="Poziom średni - liczby do 60" tabindex="0">do 60</button>
+                    <button class="button button-level" id="lv1" aria-label="Poziom łatwy - liczby do 20" tabindex="0">do 20</button>
+                    <button class="button button-level" id="lv2" aria-label="Poziom średni - liczby do 50" tabindex="0">do 50</button>
                     <button class="button button-level" id="lv3" aria-label="Poziom trudny - liczby do 100" tabindex="0">do 100</button>
+                    <button class="button button-level button-settings" id="settings-btn" aria-label="Więcej ustawień" tabindex="0"><img src="icons/settings.svg" alt="Ustawienia" width="24" height="24"></button>
                 </div>
             </section>
             
@@ -67,6 +68,13 @@
             <section class="calculator-section" aria-label="Kalkulator">
                 <div class="panel" role="region" aria-label="Wyświetlacz kalkulatora">
                     <div class="display__message" role="status" aria-live="polite">Hello!</div>
+                    <div class="hint-container hidden" id="hint-container">
+                        <span class="hint-text blurred" id="hint-text">?</span>
+                        <button class="hint-toggle" id="hint-toggle" aria-label="Pokaż podpowiedź">
+                            <img src="icons/visibility_on.svg" alt="Pokaż" class="visibility-icon visibility-on">
+                            <img src="icons/visibility_off.svg" alt="Ukryj" class="visibility-icon visibility-off">
+                        </button>
+                    </div>
                     <div class="input-panel" role="group" aria-label="Wprowadź odpowiedź">
                         <span class="display__equation" aria-label="Równanie do rozwiązania"></span>
                         <input
@@ -101,6 +109,60 @@
                 </div>
             </section>
         </main>
+
+        <!-- Modal Ustawień -->
+        <dialog id="settings-modal" class="modal" aria-labelledby="modal-title">
+            <div class="modal-content">
+                <h2 id="modal-title" class="modal-title">Ustawienia</h2>
+                
+                <div class="modal-section">
+                    <label for="max-range-input" class="modal-label">Maksymalny wynik:</label>
+                    <input 
+                        type="number" 
+                        id="max-range-input" 
+                        class="modal-input" 
+                        min="10" 
+                        max="9999" 
+                        value="20"
+                        aria-label="Maksymalny wynik działania"
+                    />
+                </div>
+
+                <div class="modal-section">
+                    <fieldset class="modal-fieldset">
+                        <legend class="modal-label">Poziom trudności:</legend>
+                        <div class="radio-group">
+                            <label class="radio-label">
+                                <input type="radio" name="difficulty" value="easy" checked aria-label="Poziom łatwy" />
+                                <span class="radio-text">
+                                    <strong>Łatwy</strong>
+                                    <small>Podstawowe operacje, małe operandy</small>
+                                </span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="difficulty" value="advanced" aria-label="Poziom zaawansowany" />
+                                <span class="radio-text">
+                                    <strong>Zaawansowany</strong>
+                                    <small>Pierwsza liczba do 3 cyfr, druga do 2 cyfr</small>
+                                </span>
+                            </label>
+                            <label class="radio-label">
+                                <input type="radio" name="difficulty" value="master" aria-label="Poziom mistrz" />
+                                <span class="radio-text">
+                                    <strong>Mistrz</strong>
+                                    <small>Obie liczby wielocyfrowe</small>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="modal-buttons">
+                    <button class="button modal-button modal-button-close" id="modal-ok-btn" aria-label="Zamknij ustawienia">OK</button>
+                </div>
+            </div>
+        </dialog>
+
         <footer class="footer">
             <p>
                 Copyright &copy; 2025 <a href="https://lukaszturowski.xyz" aria-label="Strona autora Łukasz Turowski">Łukasz Turowski</a>.
